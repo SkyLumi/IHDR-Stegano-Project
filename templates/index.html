@@ -1,54 +1,737 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <title>Reversible Redaction PNG</title>
-    <style>
-        body { font-family: sans-serif; margin: 40px; }
-        #dropzone {
-            width: 300px; height: 150px; border: 2px dashed #555;
-            display: flex; align-items: center; justify-content: center;
-            margin-bottom: 20px;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Crop Tool</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .app-container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 1100px;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 30px 30px 0 30px;
+        color: white;
+    }
+
+    .header-title {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .header h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .header p {
+        opacity: 0.9;
+        font-size: 14px;
+    }
+
+    .nav-tabs {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .nav-tab {
+        padding: 12px 30px;
+        background: rgba(255, 255, 255, 0.1);
+        border: none;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-radius: 10px 10px 0 0;
+        opacity: 0.7;
+    }
+
+    .nav-tab:hover {
+        opacity: 0.9;
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .nav-tab.active {
+        opacity: 1;
+        background: white;
+        color: #667eea;
+    }
+
+    .content {
+        padding: 40px;
+        display: none;
+    }
+
+    .content.active {
+        display: block;
+    }
+
+    .upload-area {
+        border: 3px dashed #667eea;
+        border-radius: 15px;
+        padding: 60px 40px;
+        text-align: center;
+        background: #f8f9ff;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .upload-area:hover {
+        background: #f0f2ff;
+        border-color: #764ba2;
+        transform: translateY(-2px);
+    }
+
+    .upload-area.dragover {
+        background: #e8ebff;
+        border-color: #764ba2;
+        transform: scale(1.02);
+    }
+
+    .upload-icon {
+        font-size: 60px;
+        margin-bottom: 20px;
+        color: #667eea;
+    }
+
+    .upload-area h3 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 20px;
+    }
+
+    .upload-area p {
+        color: #666;
+        font-size: 14px;
+    }
+
+    #image-input {
+        display: none;
+    }
+
+    .editor-container {
+        display: none;
+    }
+
+    .cropper-container {
+        max-height: 500px;
+        margin: 0 auto;
+        background: #f8f9ff;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    #preview-image {
+        max-width: 100%;
+        display: block;
+    }
+
+    .aspect-ratios {
+        margin-top: 25px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .ratio-btn {
+        padding: 10px 20px;
+        border: 2px solid #ddd;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        color: #666;
+    }
+
+    .ratio-btn:hover {
+        border-color: #667eea;
+        color: #667eea;
+        transform: translateY(-2px);
+    }
+
+    .ratio-btn.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .controls {
+        margin-top: 30px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 14px 32px;
+        border: none;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    .btn-primary:active {
+        transform: translateY(0);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+
+    .btn-secondary:hover {
+        background: #f8f9ff;
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary:active {
+        transform: translateY(0);
+    }
+
+    .btn-danger {
+        background: white;
+        color: #e74c3c;
+        border: 2px solid #e74c3c;
+    }
+
+    .btn-danger:hover {
+        background: #fee;
+        transform: translateY(-2px);
+    }
+
+    .crop-info {
+        margin-top: 20px;
+        padding: 15px 20px;
+        background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+        font-size: 14px;
+        color: #666;
+        display: flex;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .crop-info-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .crop-info-label {
+        font-size: 12px;
+        color: #999;
+        margin-bottom: 4px;
+    }
+
+    .crop-info-value {
+        font-weight: 600;
+        color: #667eea;
+        font-size: 16px;
+    }
+
+    .toolbar {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .tool-btn {
+        padding: 10px 18px;
+        border: 2px solid #ddd;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        color: #666;
+    }
+
+    .tool-btn:hover {
+        border-color: #667eea;
+        color: #667eea;
+        background: #f8f9ff;
+    }
+
+    @media (max-width: 768px) {
+        .content {
+            padding: 20px;
         }
-    </style>
+        
+        .upload-area {
+            padding: 40px 20px;
+        }
+        
+        .controls {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .aspect-ratios, .toolbar {
+            gap: 8px;
+        }
+
+        .ratio-btn, .tool-btn {
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+    }
+</style>
 </head>
 <body>
-<h2>Reversible Redaction (Fake Crop via IHDR)</h2>
-<div id="dropzone">Drop PNG here</div>
-<input type="file" id="fileInput" accept="image/png"><br><br>
-<label>Crop Width: <input id="cw" type="number" value="200"></label><br>
-<label>Crop Height: <input id="ch" type="number" value="200"></label><br><br>
-<button onclick="encode()">Generate Redacted PNG</button>
-<button onclick="restore()">Restore PNG</button>
 
-<form id="formEncode" method="POST" action="/encode" enctype="multipart/form-data" style="display:none">
-    <input type="file" name="file" id="hiddenFile">
-    <input type="hidden" name="cw2" id="hiddenCW">
-    <input type="hidden" name="ch2" id="hiddenCH">
-</form>
+<div class="app-container">
+    <div class="header">
+        <div class="header-title">
+            <h1>Reversible Redaction Steganograph</h1>
+            <p>Jangan Sampai Data Kamu Di Lihat Orang Publik</p>
+        </div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-page="encode">✂️ Encode (Crop)</button>
+            <button class="nav-tab" data-page="decode">🔍 Decode (View)</button>
+        </div>
+    </div>
 
-<form id="formDecode" method="POST" action="/decode" enctype="multipart/form-data" style="display:none">
-    <input type="file" name="file" id="hiddenFile2">
-</form>
+    <!-- ENCODE PAGE -->
+    <div class="content active" id="encode-page">
+        <div class="upload-area" id="upload-area">
+            <div class="upload-icon">📁</div>
+            <h3>Klik atau drag gambar ke sini</h3>
+            <p>Format: PNG</p>
+            <input type="file" id="image-input" accept="image/*">
+        </div>
 
+        <div class="editor-container" id="editor-container">
+            <div class="cropper-container">
+                <img id="preview-image" alt="Preview">
+            </div>
+
+            <div class="aspect-ratios">
+                <button class="ratio-btn active" data-ratio="free">🔓 Free</button>
+                <button class="ratio-btn" data-ratio="1">1:1 Square</button>
+                <button class="ratio-btn" data-ratio="1.333">4:3 Standard</button>
+                <button class="ratio-btn" data-ratio="1.777">16:9 Widescreen</button>
+                <button class="ratio-btn" data-ratio="1.5">3:2 Photo</button>
+                <button class="ratio-btn" data-ratio="0.5625">9:16 Portrait</button>
+            </div>
+
+            <div class="toolbar">
+                <button class="tool-btn" id="zoom-in">🔍 Zoom In</button>
+                <button class="tool-btn" id="zoom-out">🔎 Zoom Out</button>
+                <button class="tool-btn" id="rotate-left">↺ Putar Kiri</button>
+                <button class="tool-btn" id="rotate-right">↻ Putar Kanan</button>
+                <button class="tool-btn" id="flip-h">⇄ Flip Horizontal</button>
+                <button class="tool-btn" id="flip-v">⇅ Flip Vertical</button>
+                <button class="tool-btn" id="reset-crop">⟲ Reset</button>
+            </div>
+
+            <div class="crop-info" id="crop-info">
+                <div class="crop-info-item">
+                    <span class="crop-info-label">Lebar</span>
+                    <span class="crop-info-value" id="crop-width">0</span>
+                </div>
+                <div class="crop-info-item">
+                    <span class="crop-info-label">Tinggi</span>
+                    <span class="crop-info-value" id="crop-height">0</span>
+                </div>
+                <div class="crop-info-item">
+                    <span class="crop-info-label">Rasio</span>
+                    <span class="crop-info-value" id="crop-ratio">-</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" id="crop-btn">
+                    ✂️ Crop & Download
+                </button>
+                <button class="btn btn-secondary" id="new-btn">
+                    📁 Upload Gambar Baru
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DECODE PAGE -->
+    <div class="content" id="decode-page">
+        <div class="upload-area" id="decode-upload-area">
+            <div class="upload-icon">🔍</div>
+            <h3>Upload gambar untuk melihat informasi</h3>
+            <p>Format: PNG</p>
+            <input type="file" id="decode-input" accept="image/*">
+        </div>
+
+        <div class="editor-container" id="decode-container" style="display: none;">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <img id="decode-image" style="max-width: 100%; max-height: 400px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);" alt="Decoded Image">
+            </div>
+
+            <div class="crop-info">
+                <div class="crop-info-item">
+                    <span class="crop-info-label">Lebar</span>
+                    <span class="crop-info-value" id="decode-width">0</span>
+                </div>
+                <div class="crop-info-item">
+                    <span class="crop-info-label">Tinggi</span>
+                    <span class="crop-info-value" id="decode-height">0</span>
+                </div>
+                <div class="crop-info-item">
+                    <span class="crop-info-label">Ukuran File</span>
+                    <span class="crop-info-value" id="decode-size">0</span>
+                </div>
+                <div class="crop-info-item">
+                    <span class="crop-info-label">Format</span>
+                    <span class="crop-info-value" id="decode-format">-</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" id="download-decode-btn">
+                    💾 Download Gambar
+                </button>
+                <button class="btn btn-secondary" id="new-decode-btn">
+                    📁 Upload Gambar Lain
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
 <script>
-const dz = document.getElementById('dropzone');
-const fi = document.getElementById('fileInput');
-dz.onclick = () => fi.click();
-dz.ondragover = e => e.preventDefault();
-dz.ondrop = e => { e.preventDefault(); fi.files = e.dataTransfer.files; };
+// Tab Navigation
+const navTabs = document.querySelectorAll('.nav-tab');
+const pages = document.querySelectorAll('.content');
 
-function encode(){
-    if(!fi.files.length) return alert('Upload PNG dulu');
-    document.getElementById('hiddenFile').files = fi.files;
-    document.getElementById('hiddenCW').value = document.getElementById('cw').value;
-    document.getElementById('hiddenCH').value = document.getElementById('ch').value;
-    document.getElementById('formEncode').submit();
+navTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+        const pageName = tab.dataset.page;
+        
+        // Update active tab
+        navTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        
+        // Show corresponding page
+        pages.forEach(page => {
+            if (page.id === pageName + '-page') {
+                page.classList.add('active');
+            } else {
+                page.classList.remove('active');
+            }
+        });
+    });
+});
+
+// ========== ENCODE PAGE (CROP) ==========
+const uploadArea = document.getElementById('upload-area');
+const imageInput = document.getElementById('image-input');
+const editorContainer = document.getElementById('editor-container');
+const previewImage = document.getElementById('preview-image');
+const cropBtn = document.getElementById('crop-btn');
+const newBtn = document.getElementById('new-btn');
+
+let cropper = null;
+let scaleX = 1;
+let scaleY = 1;
+
+// Upload area events
+uploadArea.addEventListener('click', () => imageInput.click());
+
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('dragover');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('dragover');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+        loadImage(file);
+    }
+});
+
+imageInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) loadImage(file);
+});
+
+function loadImage(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        previewImage.src = e.target.result;
+        uploadArea.style.display = 'none';
+        editorContainer.style.display = 'block';
+        
+        if (cropper) {
+            cropper.destroy();
+        }
+        
+        cropper = new Cropper(previewImage, {
+            viewMode: 1,
+            dragMode: 'move',
+            aspectRatio: NaN,
+            autoCropArea: 0.8,
+            restore: false,
+            guides: true,
+            center: true,
+            highlight: true,
+            cropBoxMovable: true,
+            cropBoxResizable: true,
+            toggleDragModeOnDblclick: false,
+            responsive: true,
+            crop: updateCropInfo
+        });
+        
+        scaleX = 1;
+        scaleY = 1;
+    };
+    reader.readAsDataURL(file);
 }
-function restore(){
-    if(!fi.files.length) return alert('Upload PNG dulu');
-    document.getElementById('hiddenFile2').files = fi.files;
-    document.getElementById('formDecode').submit();
+
+function updateCropInfo(event) {
+    const data = event.detail;
+    const width = Math.round(data.width);
+    const height = Math.round(data.height);
+    const ratio = (width / height).toFixed(2);
+    
+    document.getElementById('crop-width').textContent = width + ' px';
+    document.getElementById('crop-height').textContent = height + ' px';
+    document.getElementById('crop-ratio').textContent = ratio;
 }
+
+// Aspect ratio buttons
+document.querySelectorAll('.ratio-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        const ratio = btn.dataset.ratio;
+        if (ratio === 'free') {
+            cropper.setAspectRatio(NaN);
+        } else {
+            cropper.setAspectRatio(parseFloat(ratio));
+        }
+    });
+});
+
+// Toolbar buttons
+document.getElementById('zoom-in').addEventListener('click', () => {
+    cropper.zoom(0.1);
+});
+
+document.getElementById('zoom-out').addEventListener('click', () => {
+    cropper.zoom(-0.1);
+});
+
+document.getElementById('rotate-left').addEventListener('click', () => {
+    cropper.rotate(-45);
+});
+
+document.getElementById('rotate-right').addEventListener('click', () => {
+    cropper.rotate(45);
+});
+
+document.getElementById('flip-h').addEventListener('click', () => {
+    scaleX = scaleX === 1 ? -1 : 1;
+    cropper.scaleX(scaleX);
+});
+
+document.getElementById('flip-v').addEventListener('click', () => {
+    scaleY = scaleY === 1 ? -1 : 1;
+    cropper.scaleY(scaleY);
+});
+
+document.getElementById('reset-crop').addEventListener('click', () => {
+    cropper.reset();
+    scaleX = 1;
+    scaleY = 1;
+});
+
+// Crop button
+cropBtn.addEventListener('click', () => {
+    const data = cropper.getData(); // ambil koordinat crop
+
+    const form = new FormData();
+    form.append("file", imageInput.files[0]);
+    form.append("crop_x", parseInt(data.x));
+    form.append("crop_y", parseInt(data.y));
+    form.append("crop_w", parseInt(data.width));
+    form.append("crop_h", parseInt(data.height));
+
+    fetch("/encode", {
+        method: "POST",
+        body: form
+    })
+    .then(r => r.blob())
+    .then(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "redacted.png";
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+});
+
+
+// New image button
+newBtn.addEventListener('click', () => {
+    if (cropper) {
+        cropper.destroy();
+        cropper = null;
+    }
+    uploadArea.style.display = 'block';
+    editorContainer.style.display = 'none';
+    imageInput.value = '';
+    document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.ratio-btn[data-ratio="free"]').classList.add('active');
+});
+
+// ========== DECODE PAGE (VIEW) ==========
+const decodeUploadArea = document.getElementById('decode-upload-area');
+const decodeInput = document.getElementById('decode-input');
+const decodeContainer = document.getElementById('decode-container');
+const decodeImage = document.getElementById('decode-image');
+const downloadDecodeBtn = document.getElementById('download-decode-btn');
+const newDecodeBtn = document.getElementById('new-decode-btn');
+
+let currentDecodeFile = null;
+
+decodeUploadArea.addEventListener('click', () => decodeInput.click());
+
+decodeUploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    decodeUploadArea.classList.add('dragover');
+});
+
+decodeUploadArea.addEventListener('dragleave', () => {
+    decodeUploadArea.classList.remove('dragover');
+});
+
+decodeUploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    decodeUploadArea.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+        loadDecodeImage(file);
+    }
+});
+
+decodeInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) loadDecodeImage(file);
+});
+
+function loadDecodeImage(file) {
+    currentDecodeFile = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        decodeImage.src = e.target.result;
+        decodeImage.onload = () => {
+            decodeUploadArea.style.display = 'none';
+            decodeContainer.style.display = 'block';
+            
+            // Update info
+            document.getElementById('decode-width').textContent = decodeImage.naturalWidth + ' px';
+            document.getElementById('decode-height').textContent = decodeImage.naturalHeight + ' px';
+            document.getElementById('decode-size').textContent = formatFileSize(file.size);
+            document.getElementById('decode-format').textContent = file.type.split('/')[1].toUpperCase();
+        };
+    };
+    reader.readAsDataURL(file);
+}
+
+function formatFileSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+downloadDecodeBtn.addEventListener('click', () => {
+    const form = new FormData();
+    form.append("file", currentDecodeFile);
+
+    fetch("/decode", {
+        method: "POST",
+        body: form
+    })
+    .then(r => r.blob())
+    .then(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "restored.png";
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+});
+
+newDecodeBtn.addEventListener('click', () => {
+    decodeUploadArea.style.display = 'block';
+    decodeContainer.style.display = 'none';
+    decodeInput.value = '';
+    currentDecodeFile = null;
+});
 </script>
+
 </body>
 </html>
