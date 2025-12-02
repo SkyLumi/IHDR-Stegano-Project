@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reversible Redaction PNG</title>
+    <style>
+        body { font-family: sans-serif; margin: 40px; }
+        #dropzone {
+            width: 300px; height: 150px; border: 2px dashed #555;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<h2>Reversible Redaction (Fake Crop via IHDR)</h2>
+<div id="dropzone">Drop PNG here</div>
+<input type="file" id="fileInput" accept="image/png"><br><br>
+<label>Crop Width: <input id="cw" type="number" value="200"></label><br>
+<label>Crop Height: <input id="ch" type="number" value="200"></label><br><br>
+<button onclick="encode()">Generate Redacted PNG</button>
+<button onclick="restore()">Restore PNG</button>
+
+<form id="formEncode" method="POST" action="/encode" enctype="multipart/form-data" style="display:none">
+    <input type="file" name="file" id="hiddenFile">
+    <input type="hidden" name="cw2" id="hiddenCW">
+    <input type="hidden" name="ch2" id="hiddenCH">
+</form>
+
+<form id="formDecode" method="POST" action="/decode" enctype="multipart/form-data" style="display:none">
+    <input type="file" name="file" id="hiddenFile2">
+</form>
+
+<script>
+const dz = document.getElementById('dropzone');
+const fi = document.getElementById('fileInput');
+dz.onclick = () => fi.click();
+dz.ondragover = e => e.preventDefault();
+dz.ondrop = e => { e.preventDefault(); fi.files = e.dataTransfer.files; };
+
+function encode(){
+    if(!fi.files.length) return alert('Upload PNG dulu');
+    document.getElementById('hiddenFile').files = fi.files;
+    document.getElementById('hiddenCW').value = document.getElementById('cw').value;
+    document.getElementById('hiddenCH').value = document.getElementById('ch').value;
+    document.getElementById('formEncode').submit();
+}
+function restore(){
+    if(!fi.files.length) return alert('Upload PNG dulu');
+    document.getElementById('hiddenFile2').files = fi.files;
+    document.getElementById('formDecode').submit();
+}
+</script>
+</body>
+</html>
